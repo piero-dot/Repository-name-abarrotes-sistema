@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Productos - Abarrotes El Ahorro</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>Abarrotes<br>El Ahorro</h2>
+    <a href="/">🏠 Dashboard</a>
+    <a href="/productos">📦 Productos</a>
+    <a href="/ventas">🛒 Ventas</a>
+    <a href="/reportes">📊 Reportes</a>
+    <a href="/logout">🚪 Cerrar sesión</a>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        Gestión de Productos
+    </div>
+
+    <div class="content">
+        <h1>Listado de Productos</h1>
+
+        <a href="/productos/nuevo" class="btn btn-green">+ Nuevo producto</a>
+
+        <div class="table-box" style="margin-top: 15px;">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Unidad</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Stock mínimo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="producto : ${productos}">
+                    <td th:text="${producto.idProducto}"></td>
+                    <td th:text="${producto.nombre}"></td>
+                    <td th:text="${producto.categoria.nombre}"></td>
+                    <td th:text="${producto.unidadMedida}"></td>
+                    <td th:text="${producto.precioVenta}"></td>
+                    <td th:text="${producto.stockActual}"></td>
+                    <td th:text="${producto.stockMinimo}"></td>
+                    <td>
+                        <span th:if="${producto.stockActual <= producto.stockMinimo}" class="badge-danger">Stock crítico</span>
+                        <span th:if="${producto.stockActual > producto.stockMinimo}" class="badge-ok">Disponible</span>
+                    </td>
+                    <td>
+                        <a th:href="@{/productos/editar/{id}(id=${producto.idProducto})}" class="btn btn-blue">Editar</a>
+
+                        <form th:action="@{/productos/eliminar/{id}(id=${producto.idProducto})}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-red"
+                                    onclick="return confirm('¿Seguro que deseas eliminar este producto?')">
+                                Eliminar
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

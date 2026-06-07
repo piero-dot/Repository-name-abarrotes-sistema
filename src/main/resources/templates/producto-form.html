@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Producto - Abarrotes El Ahorro</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>Abarrotes<br>El Ahorro</h2>
+    <a href="/">🏠 Dashboard</a>
+    <a href="/productos">📦 Productos</a>
+    <a href="/ventas">🛒 Ventas</a>
+    <a href="/reportes">📊 Reportes</a>
+    <a href="/logout">🚪 Cerrar sesión</a>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        Registro de Producto
+    </div>
+
+    <div class="content">
+        <h1 th:text="${producto.idProducto == null ? 'Nuevo Producto' : 'Editar Producto'}">Producto</h1>
+
+        <div class="form-box">
+            <form action="/productos/guardar" method="post">
+
+                <input type="hidden" name="idProducto" th:value="${producto.idProducto}">
+
+                <div class="form-group">
+                    <label>Nombre del producto</label>
+                    <input type="text" name="nombre" th:value="${producto.nombre}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Categoría</label>
+                    <select name="categoriaId" required>
+                        <option value="">Seleccione una categoría</option>
+                        <option th:each="categoria : ${categorias}"
+                                th:value="${categoria.idCategoria}"
+                                th:text="${categoria.nombre}"
+                                th:selected="${producto.categoria != null and categoria.idCategoria == producto.categoria.idCategoria}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Unidad de medida</label>
+                    <input type="text" name="unidadMedida" th:value="${producto.unidadMedida}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Precio de venta</label>
+                    <input type="number" step="0.01" name="precioVenta" th:value="${producto.precioVenta}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Stock actual</label>
+                    <input type="number" name="stockActual" th:value="${producto.stockActual}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Stock mínimo</label>
+                    <input type="number" name="stockMinimo" th:value="${producto.stockMinimo}" required>
+                </div>
+
+                <button type="submit" class="btn btn-green">Guardar producto</button>
+                <a href="/productos" class="btn">Cancelar</a>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Reportes - Abarrotes El Ahorro</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>Abarrotes<br>El Ahorro</h2>
+    <a href="/">🏠 Dashboard</a>
+    <a href="/productos">📦 Productos</a>
+    <a href="/ventas">🛒 Ventas</a>
+    <a href="/reportes">📊 Reportes</a>
+    <a href="/logout">🚪 Cerrar sesión</a>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        Reportes del Sistema
+    </div>
+
+    <div class="content">
+        <h1>Reportes Generales</h1>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Valor total del inventario</h3>
+                <p th:text="${'S/. ' + valorInventario}">S/. 0.00</p>
+            </div>
+
+            <div class="card">
+                <h3>Total de ventas registradas</h3>
+                <p th:text="${'S/. ' + totalVentas}">S/. 0.00</p>
+            </div>
+
+            <div class="card">
+                <h3>Productos activos</h3>
+                <p th:text="${productos.size()}">0</p>
+            </div>
+        </div>
+
+        <h2>Reporte de Inventario Valorizado</h2>
+
+        <div class="table-box">
+            <table>
+                <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Valorización</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="producto : ${productos}">
+                    <td th:text="${producto.nombre}"></td>
+                    <td th:text="${producto.categoria.nombre}"></td>
+                    <td th:text="${'S/. ' + producto.precioVenta}"></td>
+                    <td th:text="${producto.stockActual}"></td>
+                    <td th:text="${'S/. ' + producto.valorizacion}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 style="margin-top:30px;">Reporte de Ventas</h2>
+
+        <div class="table-box">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID Venta</th>
+                    <th>Fecha</th>
+                    <th>Total</th>
+                    <th>Usuario</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="venta : ${ventas}">
+                    <td th:text="${venta.idVenta}"></td>
+                    <td th:text="${#temporals.format(venta.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${'S/. ' + venta.totalVenta}"></td>
+                    <td th:text="${venta.usuario.username}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

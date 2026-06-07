@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Abarrotes El Ahorro</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>Abarrotes<br>El Ahorro</h2>
+    <a href="/">🏠 Dashboard</a>
+    <a href="/productos">📦 Productos</a>
+    <a href="/ventas">🛒 Ventas</a>
+    <a href="/reportes">📊 Reportes</a>
+    <a href="/logout">🚪 Cerrar sesión</a>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        Sistema de Gestión de Inventario y Ventas
+    </div>
+
+    <div class="content">
+        <h1>Dashboard Principal</h1>
+        <p>Resumen general del sistema de inventario y ventas.</p>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Total de productos</h3>
+                <p th:text="${totalProductos}">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Productos críticos</h3>
+                <p th:text="${productosCriticos}">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Estado del sistema</h3>
+                <p style="font-size: 24px;">Activo</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Accesos rápidos</h2>
+            <a href="/productos" class="btn">Ver productos</a>
+            <a href="/productos/nuevo" class="btn btn-green">Nuevo producto</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
