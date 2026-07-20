@@ -2,75 +2,86 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Productos - Abarrotes El Ahorro</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-
 <div class="sidebar">
-    <h2>Abarrotes<br>El Ahorro</h2>
-    <a href="/">🏠 Dashboard</a>
-    <a href="/productos">📦 Productos</a>
-    <a href="/ventas">🛒 Ventas</a>
-    <a href="/reportes">📊 Reportes</a>
-    <a href="/logout">🚪 Cerrar sesión</a>
+    <div class="brand"><h2>Abarrotes<br>El Ahorro</h2><small>Inventario y ventas</small></div>
+    <a href="/">Dashboard</a>
+    <a class="active" href="/productos">Productos</a>
+    <a href="/ventas">Ventas</a>
+    <a th:if="${session.usuarioLogueado.rol == 'ADMIN'}" href="/reportes">Reportes</a>
+    <a th:if="${session.usuarioLogueado.rol == 'ADMIN'}" href="/usuarios">Usuarios</a>
+    <a href="/logout">Cerrar sesión</a>
 </div>
-
 <div class="main">
     <div class="topbar">
-        Gestión de Productos
+        <h1>Gestión de productos</h1>
+        <div class="user-box"><strong th:text="${session.usuarioLogueado.nombreCompleto}">Usuario</strong><span th:text="${session.usuarioLogueado.rol}">ROL</span></div>
     </div>
-
     <div class="content">
-        <h1>Listado de Productos</h1>
-
-        <a href="/productos/nuevo" class="btn btn-green">+ Nuevo producto</a>
-
-        <div class="table-box" style="margin-top: 15px;">
+        <h1 class="page-title">Productos</h1>
+        <p class="page-subtitle">Consulta, busca y controla las existencias.</p>
+        <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        <div class="panel">
+            <form class="filters" method="get" action="/productos">
+                <div>
+                    <label for="buscar">Buscar por nombre</label>
+                    <input id="buscar" type="text" name="buscar" th:value="${buscar}" placeholder="Ejemplo: arroz">
+                </div>
+                <div>
+                    <label for="categoriaId">Categoría</label>
+                    <select id="categoriaId" name="categoriaId">
+                        <option value="">Todas las categorías</option>
+                        <option th:each="categoria : ${categorias}" th:value="${categoria.idCategoria}" th:text="${categoria.nombre}" th:selected="${categoriaId != null and categoria.idCategoria == categoriaId}"></option>
+                    </select>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn btn-blue">Buscar</button>
+                    <a href="/productos" class="btn btn-gray">Limpiar</a>
+                </div>
+            </form>
+        </div>
+        <div class="actions" style="margin-bottom:15px">
+            <a th:if="${session.usuarioLogueado.rol == 'ADMIN'}" href="/productos/nuevo" class="btn btn-green">Nuevo producto</a>
+            <span class="badge badge-blue" th:text="${productos.size() + ' productos encontrados'}">0 productos</span>
+        </div>
+        <div class="table-wrap">
             <table>
                 <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Producto</th>
-                    <th>Categoría</th>
-                    <th>Unidad</th>
-                    <th>Precio</th>
-                    <th>Stock</th>
-                    <th>Stock mínimo</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
+                    <th>ID</th><th>Producto</th><th>Categoría</th><th>Unidad</th><th>Precio</th><th>Stock</th><th>Mínimo</th><th>Estado</th><th th:if="${session.usuarioLogueado.rol == 'ADMIN'}">Acciones</th>
                 </tr>
                 </thead>
-
                 <tbody>
                 <tr th:each="producto : ${productos}">
                     <td th:text="${producto.idProducto}"></td>
                     <td th:text="${producto.nombre}"></td>
                     <td th:text="${producto.categoria.nombre}"></td>
                     <td th:text="${producto.unidadMedida}"></td>
-                    <td th:text="${producto.precioVenta}"></td>
+                    <td th:text="${'S/ ' + producto.precioVenta}"></td>
                     <td th:text="${producto.stockActual}"></td>
                     <td th:text="${producto.stockMinimo}"></td>
                     <td>
-                        <span th:if="${producto.stockActual <= producto.stockMinimo}" class="badge-danger">Stock crítico</span>
-                        <span th:if="${producto.stockActual > producto.stockMinimo}" class="badge-ok">Disponible</span>
+                        <span th:if="${producto.stockActual == 0}" class="badge badge-danger">Sin stock</span>
+                        <span th:if="${producto.stockActual > 0 and producto.stockCritico}" class="badge badge-warning">Stock crítico</span>
+                        <span th:if="${!producto.stockCritico}" class="badge badge-ok">Disponible</span>
                     </td>
-                    <td>
-                        <a th:href="@{/productos/editar/{id}(id=${producto.idProducto})}" class="btn btn-blue">Editar</a>
-
-                        <form th:action="@{/productos/eliminar/{id}(id=${producto.idProducto})}" method="post" style="display:inline;">
-                            <button type="submit" class="btn btn-red"
-                                    onclick="return confirm('¿Seguro que deseas eliminar este producto?')">
-                                Eliminar
-                            </button>
+                    <td th:if="${session.usuarioLogueado.rol == 'ADMIN'}">
+                        <a th:href="@{/productos/editar/{id}(id=${producto.idProducto})}" class="btn btn-blue btn-small">Editar</a>
+                        <form class="inline-form" th:action="@{/productos/eliminar/{id}(id=${producto.idProducto})}" method="post"><input type="hidden" name="_csrf" th:value="${session.csrfToken}">
+                            <button type="submit" class="btn btn-red btn-small" onclick="return confirm('¿Desea desactivar este producto?')">Desactivar</button>
                         </form>
                     </td>
                 </tr>
+                <tr th:if="${productos.isEmpty()}"><td class="empty" colspan="9">No se encontraron productos.</td></tr>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
-
 </body>
 </html>

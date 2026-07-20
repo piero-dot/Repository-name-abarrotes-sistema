@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Usuarios - Abarrotes El Ahorro</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="sidebar">
+    <div class="brand"><h2>Abarrotes<br>El Ahorro</h2><small>Inventario y ventas</small></div>
+    <a href="/">Dashboard</a><a href="/productos">Productos</a><a href="/ventas">Ventas</a><a href="/reportes">Reportes</a><a class="active" href="/usuarios">Usuarios</a><a href="/logout">Cerrar sesión</a>
+</div>
+<div class="main">
+    <div class="topbar"><h1>Administración de usuarios</h1><div class="user-box"><strong th:text="${session.usuarioLogueado.nombreCompleto}">Usuario</strong><span th:text="${session.usuarioLogueado.rol}">ROL</span></div></div>
+    <div class="content">
+        <h1 class="page-title">Usuarios</h1><p class="page-subtitle">Cree cuentas, asigne roles y controle su estado.</p>
+        <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div><div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        <div class="actions" style="margin-bottom:15px"><a href="/usuarios/nuevo" class="btn btn-green">Nuevo usuario</a><a href="/administracion/backup" class="btn btn-gray">Descargar backup SQL</a></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+        <tr th:each="usuario : ${usuarios}"><td th:text="${usuario.idUsuario}"></td><td th:text="${usuario.nombreCompleto}"></td><td th:text="${usuario.username}"></td><td><span class="badge badge-blue" th:text="${usuario.rol}"></span></td><td><span th:class="${usuario.activo == 1 ? 'badge badge-ok' : 'badge badge-danger'}" th:text="${usuario.activo == 1 ? 'Activo' : 'Inactivo'}"></span></td><td>
+            <a th:href="@{/usuarios/editar/{id}(id=${usuario.idUsuario})}" class="btn btn-blue btn-small">Editar</a>
+            <form th:if="${usuario.activo == 1}" class="inline-form" th:action="@{/usuarios/desactivar/{id}(id=${usuario.idUsuario})}" method="post"><input type="hidden" name="_csrf" th:value="${session.csrfToken}"><button type="submit" class="btn btn-red btn-small" onclick="return confirm('¿Desea desactivar este usuario?')">Desactivar</button></form>
+            <form th:if="${usuario.activo == 0}" class="inline-form" th:action="@{/usuarios/activar/{id}(id=${usuario.idUsuario})}" method="post"><input type="hidden" name="_csrf" th:value="${session.csrfToken}"><button type="submit" class="btn btn-green btn-small">Activar</button></form>
+        </td></tr>
+        </tbody></table></div>
+    </div>
+</div>
+</body>
+</html>

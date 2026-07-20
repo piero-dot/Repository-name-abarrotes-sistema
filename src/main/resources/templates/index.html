@@ -2,53 +2,44 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Dashboard - Abarrotes El Ahorro</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-
 <div class="sidebar">
-    <h2>Abarrotes<br>El Ahorro</h2>
-    <a href="/">🏠 Dashboard</a>
-    <a href="/productos">📦 Productos</a>
-    <a href="/ventas">🛒 Ventas</a>
-    <a href="/reportes">📊 Reportes</a>
-    <a href="/logout">🚪 Cerrar sesión</a>
+    <div class="brand"><h2>Abarrotes<br>El Ahorro</h2><small>Inventario y ventas</small></div>
+    <a class="active" href="/">Dashboard</a>
+    <a href="/productos">Productos</a>
+    <a href="/ventas">Ventas</a>
+    <a th:if="${session.usuarioLogueado.rol == 'ADMIN'}" href="/reportes">Reportes</a>
+    <a th:if="${session.usuarioLogueado.rol == 'ADMIN'}" href="/usuarios">Usuarios</a>
+    <a href="/logout">Cerrar sesión</a>
 </div>
-
 <div class="main">
     <div class="topbar">
-        Sistema de Gestión de Inventario y Ventas
+        <h1>Sistema de Gestión de Inventario y Ventas</h1>
+        <div class="user-box"><strong th:text="${usuario.nombreCompleto}">Usuario</strong><span th:text="${usuario.rol}">ROL</span></div>
     </div>
-
     <div class="content">
-        <h1>Dashboard Principal</h1>
-        <p>Resumen general del sistema de inventario y ventas.</p>
-
+        <h1 class="page-title">Dashboard principal</h1>
+        <p class="page-subtitle">Resumen actualizado de la operación del negocio.</p>
         <div class="cards">
-            <div class="card">
-                <h3>Total de productos</h3>
-                <p th:text="${totalProductos}">0</p>
-            </div>
-
-            <div class="card">
-                <h3>Productos críticos</h3>
-                <p th:text="${productosCriticos}">0</p>
-            </div>
-
-            <div class="card">
-                <h3>Estado del sistema</h3>
-                <p style="font-size: 24px;">Activo</p>
-            </div>
+            <div class="card"><h3>Productos activos</h3><p class="value" th:text="${totalProductos}">0</p></div>
+            <div class="card"><h3>Productos críticos</h3><p class="value" th:text="${productosCriticos}">0</p></div>
+            <div class="card"><h3>Ventas de hoy</h3><p class="value" th:text="${ventasHoy}">0</p></div>
+            <div class="card"><h3>Total vendido hoy</h3><p class="value" th:text="${'S/ ' + totalHoy}">S/ 0.00</p></div>
         </div>
-
-        <div class="card">
+        <div class="panel">
             <h2>Accesos rápidos</h2>
-            <a href="/productos" class="btn">Ver productos</a>
-            <a href="/productos/nuevo" class="btn btn-green">Nuevo producto</a>
+            <div class="actions">
+                <a href="/productos" class="btn">Consultar productos</a>
+                <a href="/ventas" class="btn btn-green">Registrar venta</a>
+                <a th:if="${session.usuarioLogueado.rol == 'ADMIN'}" href="/productos/nuevo" class="btn btn-blue">Nuevo producto</a>
+                <a th:if="${session.usuarioLogueado.rol == 'ADMIN'}" href="/reportes" class="btn btn-gray">Ver reportes</a>
+            </div>
         </div>
     </div>
 </div>
-
 </body>
 </html>
